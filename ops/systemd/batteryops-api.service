@@ -1,0 +1,24 @@
+[Unit]
+Description=BatteryOps FastAPI service
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/opt/batteryops/app/backend /var/lib/batteryops
+
+[Service]
+Type=simple
+User=batteryops
+Group=batteryops
+WorkingDirectory=/opt/batteryops/app/backend
+Environment=PYTHONUNBUFFERED=1
+Environment=BATTERYOPS_DB_PATH=/var/lib/batteryops/battery_operations.db
+ExecStartPre=/usr/bin/test -r /opt/batteryops/app/backend/main.py
+ExecStartPre=/usr/bin/test -w /var/lib/batteryops
+ExecStart=/opt/batteryops/venv/bin/uvicorn main:app --host 0.0.0.0 --port 18000
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+KillSignal=SIGINT
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
